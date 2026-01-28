@@ -10,8 +10,10 @@ from .builder import Builder, BuildError
 from .builders import PythonBuilder, TorchBuilder, TritonBuilder, TVMFFIBuilder
 from .runnable import Runnable
 
-_BUILDER_PRIORITY: List[Type[Builder]] = [TritonBuilder, PythonBuilder, TVMFFIBuilder, TorchBuilder]
-"""Builder types in priority order for automatic selection."""
+_BUILDER_PRIORITY: List[Type[Builder]] = [TritonBuilder, PythonBuilder, TorchBuilder, TVMFFIBuilder]
+"""Builder types in priority order for automatic selection.
+Note: TorchBuilder must come before TVMFFIBuilder because CUDA solutions commonly use
+#include <torch/extension.h> which requires PyTorch's include paths that TorchBuilder provides."""
 
 
 class BuilderRegistry:

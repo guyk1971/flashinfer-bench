@@ -193,6 +193,7 @@ def run(args: argparse.Namespace):
             definitions=args.definitions,
             solutions=args.solutions,
             timeout_seconds=args.timeout,
+            force_destination_passing_style=False if args.no_dps else None,
         )
         benchmark = Benchmark(trace_set, config)
         logger.info(f"Running benchmark for: {path}")
@@ -286,6 +287,11 @@ def cli():
         type=int,
         default=300,
         help="Timeout in seconds for each solution evaluation (default: 300)",
+    )
+    run_parser.add_argument(
+        "--no-dps",
+        action="store_true",
+        help="Force destination_passing_style=False for all solutions (value-returning style)",
     )
     run_parser.add_argument(
         "--local",

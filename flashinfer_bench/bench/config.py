@@ -27,6 +27,9 @@ class BenchmarkConfig:
     solutions: Optional[List[str]] = field(default=None)
     timeout_seconds: int = field(default=300)
     profile_baseline: bool = field(default=True)
+    force_destination_passing_style: Optional[bool] = field(default=None)
+    """If set, overrides each solution's destination_passing_style setting.
+    Use False to force value-returning style for all solutions."""
 
     def __post_init__(self):
         if self.warmup_runs < 0:

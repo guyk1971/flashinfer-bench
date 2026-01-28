@@ -3,16 +3,47 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import List
+from typing import List, Optional
 
 from flashinfer_bench.compile import BuilderRegistry
-from flashinfer_bench.data import EvaluationStatus, Trace, TraceSet
+from flashinfer_bench.data import EvaluationStatus, Solution, Trace, TraceSet
 from flashinfer_bench.logging import get_logger
 
 from .config import BenchmarkConfig
 from .runner import IsolatedRunner, PersistentRunner
 
 logger = get_logger("Benchmark")
+
+
+def _apply_dps_override(solutions: List[Solution], force_dps: Optional[bool]) -> List[Solution]:
+    """Apply destination_passing_style override to solutions if configured.
+
+    Parameters
+    ----------
+    solutions : List[Solution]
+        Original solutions from the trace set.
+    force_dps : Optional[bool]
+        If not None, override each solution's destination_passing_style setting.
+
+    Returns
+    -------
+    List[Solution]
+        Solutions with overridden spec if force_dps is set, otherwise original solutions.
+    """
+    if force_dps is None:
+        return solutions
+
+    modified_solutions = []
+    for sol in solutions:
+        if sol.spec.destination_passing_style != force_dps:
+            # Create a new BuildSpec with the overridden destination_passing_style
+            new_spec = sol.spec.model_copy(update={"destination_passing_style": force_dps})
+            # Create a new Solution with the modified spec (Solution is frozen)
+            new_sol = sol.model_copy(update={"spec": new_spec})
+            modified_solutions.append(new_sol)
+        else:
+            modified_solutions.append(sol)
+    return modified_solutions
 
 
 class Benchmark:
@@ -102,6 +133,9 @@ class Benchmark:
                 if not sols:
                     logger.info(f"No matching solutions for def={def_name} after filtering")
                     continue
+
+            # Apply destination_passing_style override if configured
+            sols = _apply_dps_override(sols, self._config.force_destination_passing_style)
 
             logger.info(f"Processing definition: {def_name} with {len(sols)} solutions")
 
